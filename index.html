@@ -169,7 +169,7 @@
   .imgs .im img{width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in;}
   .imgs .im .rm{position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:none; background:rgba(0,0,0,.6); color:#fff; font-size:14px; line-height:1; cursor:pointer; padding:0;}
   .img-btn{border:1px solid var(--line); background:transparent; color:var(--soft); font-size:13px; padding:6px 12px; border-radius:999px; cursor:pointer;}
-  .compose-actions{display:flex; align-items:center; gap:8px;}
+  .compose-actions{display:flex; align-items:center; gap:8px; min-width:0; flex:1;}
   .text:empty{min-height:12px;}
   .body{cursor:text;}
   .lightbox{position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overflow:auto;}
@@ -211,6 +211,11 @@
   .due-field{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--soft);}
   .due-field input{font:inherit; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:3px 6px; background:#fff; color:var(--ink);}
   .due-field .x{border:none; background:none; color:var(--faint); cursor:pointer; font-size:13px; padding:2px 4px;}
+  .due-field.new-due{flex-wrap:wrap; gap:8px 10px; margin-top:6px; padding-top:8px; border-top:1px solid var(--line);}
+  .due-title,.due-item{white-space:nowrap; display:inline-flex; align-items:center; gap:4px;}
+  .new-due input[type=date]{min-width:0; max-width:100%; min-height:30px;}
+  .img-btn{white-space:nowrap; flex-shrink:0;}
+  .compose-hint{min-width:0;}
   .edit-actions{align-items:center; flex-wrap:wrap;}
   .edit-actions .due-field{margin-right:auto;}
 
@@ -282,10 +287,15 @@
     <div class="compose">
       <textarea id="newText" rows="2" placeholder="思いついたことを書く"></textarea>
       <div class="imgs" id="newImgs"></div>
+      <div class="due-field new-due hidden" id="newDueWrap">
+        <span class="due-title">📅 期限</span>
+        <label class="due-item"><select id="newRough"><option value="">ざっくり</option><option value="week">今週中</option><option value="month">今月中</option><option value="year">今年中</option><option value="next">来年中</option><option value="someday">いつか</option></select></label>
+        <label class="due-item"><input type="number" id="newYears" class="yrs" min="1" max="99" placeholder="○">年以内</label>
+        <label class="due-item">日付 <input type="date" id="newDue"></label>
+      </div>
       <div class="compose-foot">
         <div class="compose-actions">
           <button class="img-btn" id="imgBtn" type="button">📷 画像</button>
-          <span class="due-field hidden" id="newDueWrap">📅 期限 <select id="newRough"><option value="">ざっくり</option><option value="week">今週中</option><option value="month">今月中</option><option value="year">今年中</option><option value="next">来年中</option><option value="someday">いつか</option></select><input type="number" id="newYears" class="yrs" min="1" max="99" placeholder="○">年以内 <input type="date" id="newDue"></span>
           <span class="compose-hint" id="composeHint"></span>
         </div>
         <button class="btn-add" id="addBtn">追加</button>
