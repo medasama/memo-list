@@ -35,7 +35,7 @@
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
     font-size:16px;
     line-height:1.75;
-    padding-bottom:calc(env(safe-area-inset-bottom) + 40px);
+    padding-bottom:calc(env(safe-area-inset-bottom) + 130px);
   }
   button{font-family:inherit; color:inherit;}
   header{
@@ -127,6 +127,15 @@
   }
   .text a{color:var(--accent); text-decoration:underline; text-underline-offset:2px; overflow-wrap:anywhere; word-break:break-all;}
   .card.is-done .text a{color:var(--faint);}
+  /* タイトル */
+  .ttl{font-size:16.5px; font-weight:700; line-height:1.5; margin:0 0 2px; word-break:break-word; white-space:pre-wrap;}
+  .card.is-done .ttl{color:var(--faint); text-decoration:line-through; text-decoration-color:var(--line);}
+  .card.in-trash .ttl{color:var(--soft);}
+  .ttl + .text:empty{display:none;}
+  .body > .imgs:first-child{margin-top:0;}   /* 画像だけのメモは上の空白を詰める */   /* タイトルだけのメモで本文の空白を出さない */
+  .edit-title{width:100%; border:1px solid var(--accent); border-radius:10px; padding:6px 10px; outline:none; font:inherit; font-size:16.5px; font-weight:700; background:#fff; color:var(--ink); margin:0 0 6px;}
+  .edit-title::placeholder{color:var(--faint); font-weight:400;}
+  .title-add{border:none; background:none; color:var(--accent); font-size:13px; padding:0 0 4px; cursor:pointer;}
   .card.is-done .text{color:var(--faint); text-decoration:line-through; text-decoration-color:var(--line);}
   .more{font-size:13px; color:var(--accent); margin-top:2px; border:none; background:none; padding:0; cursor:pointer;}
   .edit-area{
@@ -165,15 +174,49 @@
   /* 画像 */
   .imgs{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
   .imgs:empty{display:none;}
-  .imgs .im{position:relative; width:84px; height:84px; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:#eee; flex:0 0 auto;}
-  .imgs .im img{width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in;}
-  .imgs .im .rm{position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:none; background:rgba(0,0,0,.6); color:#fff; font-size:14px; line-height:1; cursor:pointer; padding:0;}
+  .im{position:relative; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:#eceae4; flex:0 0 auto;}
+  .imgs .im{width:84px; height:84px;}
+  .im img{width:100%; height:100%; object-fit:cover; display:block; cursor:copy;}
+  .im img:not([src]){visibility:hidden;}
+  .im.broken::after{content:'読込失敗'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--faint);}
+  .im .rm{position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; border:none; background:rgba(0,0,0,.6); color:#fff; font-size:14px; line-height:1; cursor:pointer; padding:0;}
+  .im .ib{position:absolute; bottom:3px; width:26px; height:26px; border-radius:50%; border:none; background:rgba(0,0,0,.5); color:#fff; font-size:12.5px; line-height:1; cursor:pointer; padding:0; display:flex; align-items:center; justify-content:center;}
+  .im .zm{right:3px;}
+  .im .dl{right:33px; font-size:14px; font-weight:700;}
+  .pc-only{display:none !important;}
+  @media (hover:hover) and (pointer:fine){ .pc-only{display:flex !important;} .sp-only{display:none !important;} }
+  /* 画像一覧（入れた日ごと） */
+  .day-head{font-size:13.5px; font-weight:700; color:var(--soft); margin:16px 2px 8px;}
+  .img-grid{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px;}
+  @media (min-width:560px){ .img-grid{grid-template-columns:repeat(4, minmax(0,1fr));} }
+  @media (min-width:900px){ .img-grid{grid-template-columns:repeat(6, minmax(0,1fr));} }
+  .img-grid .im{width:100%; aspect-ratio:1/1;}
+  .tile .cap{font-size:12px; color:var(--soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px; cursor:pointer; min-height:1.4em;}
+  .tile .cap.none{color:var(--faint);}
+  /* まとめる */
+  .merge-bar{position:sticky; top:0; z-index:12; display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--accent); color:#fff; border-radius:12px; padding:9px 12px; margin:0 0 10px; font-size:14px; font-weight:600;}
+  .merge-bar button{border:1px solid rgba(255,255,255,.8); background:transparent; color:#fff; border-radius:999px; font-size:13px; padding:4px 12px; cursor:pointer;}
+  .card.merge-src{outline:2px dashed var(--accent); outline-offset:2px;}
+  .mrg{border:none; background:none; color:var(--accent); font-size:13px; cursor:pointer; padding:4px 0;}
+  /* 右下の追加ボタン */
+  .fab-stack{position:fixed; right:16px; bottom:calc(env(safe-area-inset-bottom) + 18px); display:flex; flex-direction:column; align-items:center; gap:10px; z-index:40;}
+  .fab{border:none; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(43,48,53,.25); padding:0;}
+  .fab:active{transform:scale(.94);}
+  .fab-cam{width:56px; height:56px; font-size:24px; background:var(--ink); color:#fff;}
+  .fab-paste{width:44px; height:44px; font-size:18px; background:var(--card); border:1px solid var(--line);}
+  @media (hover:none){ body.typing .fab-stack{display:none;} }
+  .paste-box{position:fixed; right:16px; bottom:calc(env(safe-area-inset-bottom) + 136px); z-index:41; display:flex; gap:4px; align-items:center; background:var(--card); border:1px dashed var(--accent); border-radius:999px; padding:4px 4px 4px 14px; box-shadow:0 4px 14px rgba(43,48,53,.18);}
+  .paste-box input{border:none; outline:none; font:inherit; font-size:16px; width:200px; background:transparent; color:var(--ink);}
+  .paste-box button{border:none; background:none; color:var(--faint); font-size:16px; cursor:pointer; padding:4px 8px;}
   .img-btn{border:1px solid var(--line); background:transparent; color:var(--soft); font-size:13px; padding:6px 12px; border-radius:999px; cursor:pointer;}
   .compose-actions{display:flex; align-items:center; gap:8px; min-width:0; flex:1;}
   .text:empty{min-height:12px;}
   .body{cursor:text;}
-  .lightbox{position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.88); display:flex; align-items:center; justify-content:center; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); overflow:auto;}
-  .lightbox img{max-width:100%; max-height:100%; object-fit:contain; touch-action:pinch-zoom;}
+  .lightbox{position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.9); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:calc(env(safe-area-inset-top) + 54px) 8px calc(env(safe-area-inset-bottom) + 16px); overflow:auto;}
+  .lightbox img{max-width:100%; max-height:calc(100% - 70px); object-fit:contain; touch-action:pinch-zoom;}
+  .lb-bar{display:flex; gap:10px; flex-wrap:wrap; justify-content:center;}
+  .lb-bar button{border:none; background:rgba(255,255,255,.94); color:var(--ink); font-size:14.5px; font-weight:600; padding:9px 18px; border-radius:999px; cursor:pointer; align-items:center; gap:4px;}
+  .lb-hint{color:rgba(255,255,255,.65); font-size:12px; margin:0;}
   .lightbox .x{position:fixed; top:calc(env(safe-area-inset-top) + 10px); right:14px; width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,.2); color:#fff; font-size:22px; cursor:pointer;}
 
   /* 削除（スワイプ / ゴミ箱） */
@@ -306,9 +349,16 @@
     <div class="chips" id="chips"></div>
     <div id="list"></div>
   </div>
+  <!-- 右下: 画像だけのメモをすぐ作る（1枚＝1メモ） -->
+  <div class="fab-stack">
+    <button class="fab fab-paste" id="fabPaste" type="button" aria-label="画像を貼り付け">📋</button>
+    <button class="fab fab-cam" id="fabCam" type="button" aria-label="画像を追加">📷</button>
+  </div>
+  <div class="paste-box hidden" id="pasteBox"><input type="text" id="pasteIn" placeholder="ここを長押し→「ペースト」" autocomplete="off"><button id="pasteX" type="button" aria-label="閉じる">×</button></div>
+  <input type="file" id="fabIn" accept="image/*" multiple class="hidden">
 </div>
 <div class="toast" id="toast"></div>
-<div class="lightbox hidden" id="lightbox"><button class="x" aria-label="閉じる">×</button><img alt=""></div>
+<div class="lightbox hidden" id="lightbox"><button class="x" data-lb="close" aria-label="閉じる">×</button><img alt=""><div class="lb-bar"><button data-lb="copy" type="button">📋 コピー</button><button data-lb="dl" class="pc-only" type="button">⇓ 保存</button></div><p class="lb-hint sp-only">画像を長押しで「写真に保存」</p></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -338,13 +388,16 @@
   let doneOpen = false;
   let freshId = null;
   let delAskId = null;   // PC: 「削除しますか？」表示中のカード
-  let newImgs = [];      // 追加前の画像（dataURL）
+  let newImgs = [];      // 追加前の画像（参照 {id,mime,at}）
   let editImgs = null;   // 編集中の画像
+  let mergeSrcId = null; // 「まとめる」で選んだ、まとめる側のメモ
+  let skippedRows = 0;   // 復号できず読み飛ばした行の数（画像の掃除を止める判断に使う）
   let editDue = '';      // 編集中の期限
+  let editTitle = null;  // 編集中のタイトル（null＝タイトル欄を開いていない）
   let dueMenuId = null;  // 期限メニューを開いているカード
   let query = '';        // 検索語（小文字・前後の空白なし）
-  const matchQuery = it => !query || it.text.toLowerCase().includes(query);
-  const MAX_IMGS = 4;
+  const matchQuery = it => !query || it.text.toLowerCase().includes(query) || (it.title || '').toLowerCase().includes(query);
+  const STAGE_KEYS = ['memo','yaritai','todo','done'];
 
   const $ = id => document.getElementById(id);
   const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
@@ -425,36 +478,301 @@
   const ROUGH_OPTS = '<option value="">ざっくり</option><option value="week">今週中</option><option value="month">今月中</option><option value="year">今年中</option><option value="next">来年中</option><option value="someday">いつか</option>';
 
   /* ---------- 画像（縮小・JPEG変換して本文と一緒に暗号化保存） ---------- */
-  // 画像・期限なし＝従来どおり平文テキストのまま。あり＝先頭に \u0000 を付けたJSON（t:本文 i:画像 d:期限）
-  const pack = (text, imgs, due) => ((imgs && imgs.length) || due) ? '\u0000' + JSON.stringify({ t:text, i:(imgs || []), d:(due || undefined) }) : text;
+  // 画像・期限・タイトルなし＝従来どおり平文テキストのまま。あり＝先頭に \u0000 を付けたJSON（t:本文 i:画像 d:期限 h:タイトル）
+  const pack = (text, imgs, due, title) => ((imgs && imgs.length) || due || title) ? '\u0000' + JSON.stringify({ t:text, i:(imgs || []), d:(due || undefined), h:(title || undefined) }) : text;
   const unpack = raw => {
-    if (raw.charCodeAt(0) === 0){ try { const o = JSON.parse(raw.slice(1)); return { text:o.t || '', images:o.i || [], due:o.d || '' }; } catch(e){} }
-    return { text:raw, images:[], due:'' };
+    if (raw.charCodeAt(0) === 0){ try { const o = JSON.parse(raw.slice(1)); return { text:o.t || '', images:o.i || [], due:o.d || '', title:o.h || '' }; } catch(e){} }
+    return { text:raw, images:[], due:'', title:'' };
   };
-  function compressImage(file){
-    return new Promise((res, rej) => {
-      const url = URL.createObjectURL(file), im = new Image();
-      im.onload = () => {
-        const MAX = 1400, k = Math.min(1, MAX / Math.max(im.width, im.height));
-        const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.72));
-      };
-      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('画像を読めません')); };
-      im.src = url;
-    });
+  /* ---------- 画像: 別テーブル(memo_images)に暗号化して保存。端末(IndexedDB)にも控えを置く ---------- */
+  // メモの images は参照 {id, mime, at(入れた日時)} の配列。古い形式（dataURL文字列）も読めるようにしてある
+  const T_IMGS = 'memo_images';
+  const MAX_IMGS = 10;
+  const isLegacy = ref => typeof ref === 'string';
+  const blobCache = new Map(), urlCache = new Map(), loadingImgs = new Map();
+  const PENDING_IMG_KEY = 'memo_pending_imgs';
+  const readPendingImgs = () => { try { return JSON.parse(localStorage.getItem(PENDING_IMG_KEY) || '[]'); } catch(e){ return []; } };
+  const writePendingImgs = a => { try { localStorage.setItem(PENDING_IMG_KEY, JSON.stringify(a)); } catch(e){} };
+  const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('画像を読めません')); im.src = src; });
+  const canvasBlob = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
+  // スクショの文字が読めるよう高めの画質で保存（小さいPNG/JPEGはそのまま。それ以外は長辺2600px・JPEG 0.88）
+  async function prepareImage(file){
+    const url = URL.createObjectURL(file);
+    try {
+      const im = await loadImg(url);
+      const w = im.naturalWidth, h = im.naturalHeight, MAX = 2600;
+      if (Math.max(w, h) <= MAX && ((file.type === 'image/png' && file.size <= 1200000) || (file.type === 'image/jpeg' && file.size <= 900000))) return file;
+      const k = Math.min(1, MAX / Math.max(w, h));
+      const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      return await canvasBlob(c, 'image/jpeg', 0.88);
+    } finally { URL.revokeObjectURL(url); }
   }
+  const b64Big = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+  async function encBytes(buf){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = await crypto.subtle.encrypt({name:'AES-GCM', iv}, masterKey, buf);
+    return { body:b64Big(new Uint8Array(c)), iv:b64Big(iv) };
+  }
+  const decBytes = (bodyB64, ivB64) => crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(ivB64)}, masterKey, unb64(bodyB64));
+  // 新しい画像を保存して参照を返す（端末に控え → Supabase。送れなければ後で送り直す）
+  async function storeImage(blob){
+    const id = uuid(), mime = blob.type || 'image/jpeg';
+    const ref = { id, mime, at:new Date().toISOString() };
+    blobCache.set(id, blob);
+    if (DEMO) return ref;
+    const e = await encBytes(await blob.arrayBuffer());
+    const row = { id, iv:e.iv, mime, body:e.body };
+    let kept = true;
+    await idbPutS('imgs', id, row).catch(() => { kept = false; });
+    try { const { error } = await sb.from(T_IMGS).upsert(row); if (error) throw error; }
+    catch(err){
+      if (!kept) throw err;   // 端末にもクラウドにも置けなかった
+      console.warn('画像は後で送り直します', err);
+      const p = readPendingImgs(); if (!p.includes(id)){ p.push(id); writePendingImgs(p); }
+    }
+    return ref;
+  }
+  async function flushPendingImgs(){
+    if (DEMO || !sb) return;
+    const p = readPendingImgs(); if (!p.length) return;
+    const left = [];
+    for (const id of p){
+      const row = await idbGetS('imgs', id).catch(() => null);
+      if (!row) continue;
+      const { error } = await sb.from(T_IMGS).upsert(row);
+      if (error) left.push(id);
+    }
+    writePendingImgs(left);
+  }
+  function getBlob(ref){
+    if (!ref) return Promise.reject(new Error('画像がありません'));
+    if (isLegacy(ref)) return fetch(ref).then(r => r.blob());
+    if (blobCache.has(ref.id)) return Promise.resolve(blobCache.get(ref.id));
+    if (loadingImgs.has(ref.id)) return loadingImgs.get(ref.id);
+    const p = (async () => {
+      let row = await idbGetS('imgs', ref.id).catch(() => null);
+      if (!row && sb){
+        const { data, error } = await sb.from(T_IMGS).select('id,iv,mime,body').eq('id', ref.id).maybeSingle();
+        if (error) throw error;
+        row = data;
+        if (row) idbPutS('imgs', ref.id, row).catch(() => {});
+      }
+      if (!row) throw new Error('画像が見つかりません');
+      const blob = new Blob([await decBytes(row.body, row.iv)], { type:row.mime || ref.mime || 'image/jpeg' });
+      blobCache.set(ref.id, blob);
+      return blob;
+    })();
+    loadingImgs.set(ref.id, p);
+    p.then(() => loadingImgs.delete(ref.id), () => loadingImgs.delete(ref.id));
+    return p;
+  }
+  async function srcOf(ref){
+    if (isLegacy(ref)) return ref;
+    if (urlCache.has(ref.id)) return urlCache.get(ref.id);
+    const u = URL.createObjectURL(await getBlob(ref)); urlCache.set(ref.id, u); return u;
+  }
+  async function deleteImages(ids){
+    ids.forEach(id => { idbDelS('imgs', id).catch(() => {}); blobCache.delete(id); });
+    if (DEMO || !ids.length) return;
+    const { error } = await sb.from(T_IMGS).delete().in('id', ids);
+    if (error) throw error;
+  }
+  // 描画後: 未表示の画像を読み込んで表示（同時3件まで）
+  function hydrateImages(){
+    const ids = [...new Set([...document.querySelectorAll('img[data-iid]')].filter(im => !im.getAttribute('src')).map(im => im.dataset.iid))];
+    let i = 0;
+    const worker = async () => {
+      while (i < ids.length){
+        const id = ids[i++];
+        try { const u = await srcOf({ id }); document.querySelectorAll('img[data-iid="' + id + '"]').forEach(im => { if (!im.getAttribute('src')) im.src = u; }); }
+        catch(e){ console.warn(e); document.querySelectorAll('img[data-iid="' + id + '"]').forEach(im => { const w = im.closest('.im'); if (w) w.classList.add('broken'); }); }
+      }
+    };
+    worker(); worker(); worker();
+  }
+  // サムネイル: タップ＝コピー / 🔍＝拡大 / ⇓＝保存（PCのみ）/ ×＝外す（編集中）。data-m は持ち主（メモID・'new'・'edit'）
+  function thumbHtml(ref, i, o){
+    const src = isLegacy(ref) ? ref : (urlCache.get(ref.id) || '');
+    return '<div class="im" data-i="' + i + '" data-m="' + o.m + '"><img' + (src ? ' src="' + src + '"' : '') + (isLegacy(ref) ? '' : ' data-iid="' + ref.id + '"') + ' data-act="copyimg" alt="">' +
+      '<button class="ib zm" data-act="zoomimg" type="button" aria-label="拡大">🔍</button>' +
+      (o.dl ? '<button class="ib dl pc-only" data-act="dlimg" type="button" aria-label="保存">⇓</button>' : '') +
+      (o.removable ? '<button class="rm" data-act="rmimg" type="button" aria-label="画像を外す">×</button>' : '') + '</div>';
+  }
+  const thumbsHtml = (list, o) => list.map((r, i) => thumbHtml(r, i, o)).join('');
+  function refFromEl(el){
+    const im = el && el.closest('.im'); if (!im) return null;
+    const i = +im.dataset.i, m = im.dataset.m;
+    if (m === 'new') return newImgs[i];
+    if (m === 'edit') return editImgs ? editImgs[i] : null;
+    const it = items.find(x => x.id === m); return it && it.images ? it.images[i] : null;
+  }
+  const toPng = async blob => {
+    if (blob.type === 'image/png') return blob;
+    const u = URL.createObjectURL(blob);
+    try { const im = await loadImg(u); const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); return await canvasBlob(c, 'image/png'); }
+    finally { URL.revokeObjectURL(u); }
+  };
+  // クリップボードへの書き込みはタップした瞬間に呼ぶ（Safariは遅れると失敗しやすい）。画像の準備はPromiseの中で行う
+  function copyImage(ref){
+    if (!ref) return;
+    if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem){ toast('このブラウザは画像のコピーに対応していません'); return; }
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': getBlob(ref).then(toPng) })])
+      .then(() => toast('✓ 画像をコピーしました'))
+      .catch(e => { console.error(e); toast('コピーできませんでした'); });
+  }
+  async function downloadImage(ref){
+    if (!ref) return;
+    try {
+      const blob = await getBlob(ref);
+      const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      const d = new Date((!isLegacy(ref) && ref.at) || Date.now());
+      const name = 'memo-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()) + '.' + ext;
+      const u = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 5000);
+    } catch(e){ console.error(e); toast('保存できませんでした'); }
+  }
+  let lbRef = null;
+  async function zoomRef(ref){
+    if (!ref) return;
+    lbRef = ref;
+    const lb = $('lightbox'), im = lb.querySelector('img');
+    im.removeAttribute('src'); lb.classList.remove('hidden');
+    try { im.src = await srcOf(ref); } catch(e){ toast('画像を読み込めませんでした'); }
+  }
+  function closeLightbox(){ $('lightbox').classList.add('hidden'); lbRef = null; }
   async function addFiles(files, list){
-    const fs = [...files].filter(f => f.type.startsWith('image/'));
+    const fs = [...files].filter(f => f.type && f.type.startsWith('image/'));
+    if (fs.length) toast('画像を保存しています…');
     for (const f of fs){
       if (list.length >= MAX_IMGS){ toast('画像は1件につき' + MAX_IMGS + '枚までです'); break; }
-      try { list.push(await compressImage(f)); } catch(e){ toast('画像を読めませんでした'); }
+      try { list.push(await storeImage(await prepareImage(f))); } catch(e){ console.error(e); toast('画像を保存できませんでした'); }
     }
   }
-  const thumbsHtml = (list, removable) => list.map((src, i) =>
-    '<div class="im"><img src="' + src + '" data-act="zoom" data-i="' + i + '" alt="">' + (removable ? '<button class="rm" data-act="rmimg" data-i="' + i + '" type="button" aria-label="画像を外す">×</button>' : '') + '</div>').join('');
-  function renderNewImgs(){ $('newImgs').innerHTML = thumbsHtml(newImgs, true); }
-  function zoom(src){ const lb = $('lightbox'); lb.querySelector('img').src = src; lb.classList.remove('hidden'); }
+  function renderNewImgs(){ $('newImgs').innerHTML = thumbsHtml(newImgs, { m:'new', removable:true }); hydrateImages(); }
+  async function addToEdit(files){
+    if (!editImgs) return;
+    const ta = $('editArea'), t = ta ? ta.value : '';
+    await addFiles(files, editImgs); render();
+    const ea = $('editArea'); if (ea){ ea.value = t; autoGrow(ea); }
+  }
+  // 右下の📷📋: 画像だけのメモをすぐ作る（1枚＝1メモ）
+  async function quickAddFiles(files){
+    const fs = [...files].filter(f => f.type && f.type.startsWith('image/'));
+    if (!fs.length || (!masterKey && !DEMO)) return;
+    const stage = STAGE_KEYS.includes(filter) ? filter : 'memo';
+    toast('画像を保存しています…');
+    let n = 0;
+    for (const f of fs){
+      try {
+        const ref = await storeImage(await prepareImage(f));
+        const it = { id:uuid(), text:'', title:'', images:[ref], due:'', stage, created_at:new Date().toISOString() };
+        items.unshift(it); freshId = it.id; n++;
+        guarded(() => saveRow(it));
+      } catch(e){ console.error(e); }
+    }
+    query = ''; $('q').value = ''; render();
+    toast(n ? '✓ ' + n + '枚を置きました' : '画像を保存できませんでした');
+  }
+  function showPasteBox(msg){
+    if (msg) toast(msg);
+    $('pasteBox').classList.remove('hidden'); $('pasteIn').value = ''; $('pasteIn').focus();
+  }
+  function hidePasteBox(){ $('pasteBox').classList.add('hidden'); $('pasteIn').value = ''; }
+  async function pasteFromClipboard(){
+    if (!navigator.clipboard || !navigator.clipboard.read){ showPasteBox(); return; }
+    try {
+      const cis = await navigator.clipboard.read(), files = [];
+      for (const ci of cis){
+        const t = ci.types.find(x => x.startsWith('image/'));
+        if (t){ const b = await ci.getType(t); files.push(new File([b], 'pasted.' + (t.split('/')[1] || 'png'), { type:t })); }
+      }
+      if (files.length) return quickAddFiles(files);
+      showPasteBox('クリップボードに画像がありません');
+    } catch(e){ console.warn(e); showPasteBox(); }
+  }
+  // 古い形式（メモ内に埋め込み）の画像を別テーブルへ移す。新しい場所に保存できてからメモを書き換える
+  let migrating = false;
+  async function migrateLegacyImages(){
+    if (DEMO || migrating || !masterKey) return;
+    migrating = true;
+    try {
+      const targets = items.filter(it => (it.images || []).some(isLegacy));
+      let n = 0;
+      for (const it of targets){
+        const next = [];
+        for (const r of it.images){
+          if (!isLegacy(r)){ next.push(r); continue; }
+          const ref = await storeImage(await (await fetch(r)).blob());
+          ref.at = it.created_at;
+          next.push(ref);
+        }
+        it.images = next;
+        await saveRow(it);
+        n++;
+      }
+      if (n){ render(); toast('画像の保存方法を更新しました（' + n + '件）'); }
+    } catch(e){ console.error('画像の移行に失敗', e); }
+    finally { migrating = false; }
+  }
+  // どのメモからも使われていない画像を消す（作成から1日たったものだけ。途中で止めたメモ用の画像も含む）
+  async function cleanupImages(){
+    if (DEMO || !sb || skippedRows || Object.keys(readPending()).length) return;
+    const used = new Set(); items.forEach(x => (x.images || []).forEach(r => { if (!isLegacy(r)) used.add(r.id); }));
+    newImgs.forEach(r => { if (!isLegacy(r)) used.add(r.id); });
+    const pend = new Set(readPendingImgs());
+    const { data, error } = await sb.from(T_IMGS).select('id,created_at');
+    if (error) return;
+    const limit = Date.now() - 86400000;
+    const ids = (data || []).filter(r => !used.has(r.id) && !pend.has(r.id) && new Date(r.created_at).getTime() < limit).map(r => r.id);
+    if (ids.length) await deleteImages(ids).catch(e => console.warn(e));
+  }
+  const WD = ['日','月','火','水','木','金','土'];
+  function dayLabel(iso){
+    const d = new Date(iso), t = new Date();
+    const key = x => x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate();
+    if (key(d) === key(t)) return '今日';
+    const y = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
+    if (key(d) === key(y)) return '昨日';
+    return (d.getFullYear() !== t.getFullYear() ? d.getFullYear() + '/' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）';
+  }
+  function imageTiles(){
+    const tiles = [];
+    items.forEach(it => {
+      if (it.stage === 'trash' || !matchQuery(it)) return;
+      (it.images || []).forEach((ref, i) => tiles.push({ it, ref, i, at:(!isLegacy(ref) && ref.at) || it.created_at }));
+    });
+    return tiles.sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
+  }
+  function imagesViewHtml(){
+    const tiles = imageTiles();
+    if (!tiles.length) return '<div class="empty"><img src="characters/memo.jpg" alt=""><p>' + (query ? '「' + esc(query) + '」の画像はありません。' : 'まだ画像はありません。<br>右下の 📷 か 📋 から置けます。') + '</p></div>';
+    let html = '', cur = '';
+    for (const t of tiles){
+      const day = dayLabel(t.at);
+      if (day !== cur){ if (cur) html += '</div>'; html += '<div class="day-head">' + day + '</div><div class="img-grid">'; cur = day; }
+      const cap = t.it.title || (t.it.text || '').split('\n')[0];
+      html += '<div class="tile">' + thumbHtml(t.ref, t.i, { m:t.it.id, dl:true }) + '<div class="cap' + (cap ? '' : ' none') + '" data-act="openmemo" data-id="' + t.it.id + '">' + (cap ? esc(cap) : '（画像のみ）') + '</div></div>';
+    }
+    return html + '</div>';
+  }
+  function mergeInto(tid){
+    const src = items.find(x => x.id === mergeSrcId), dst = items.find(x => x.id === tid);
+    if (!src || !dst || src.id === dst.id){ mergeSrcId = null; render(); return; }
+    const label = (dst.title || (dst.text || '').split('\n')[0] || '画像のメモ').slice(0, 24);
+    if (!confirm('「' + label + '」にまとめますか？\n（まとめた側のメモはゴミ箱に入ります）')) return;
+    dst.images = [...(dst.images || []), ...(src.images || [])];
+    const addText = [(src.title && src.title !== dst.title && dst.title) ? src.title : '', src.text || ''].filter(Boolean).join('\n');
+    if (addText) dst.text = dst.text ? dst.text + '\n' + addText : addText;
+    if (!dst.title && src.title) dst.title = src.title;
+    if (!dst.due && src.due && hasDue(dst.stage)) dst.due = src.due;
+    mergeSrcId = null;
+    guarded(() => saveRow(dst));
+    src.prev = { stage:src.stage, from:src.from || null }; src.stage = 'trash'; src.from = null;
+    guarded(() => dbUpdate(src.id, {stage:encStage(src)}));
+    freshId = dst.id; render(); toast('まとめました');
+  }
 
   /* ---------- 暗号化（合言葉 → AES-GCM） ---------- */
   const b64 = bytes => { let s=''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s); };
@@ -473,7 +791,15 @@
     return new TextDecoder().decode(buf);
   }
   const IDB = 'memo_list_secure';
-  const idb = () => new Promise((res, rej) => { const r = indexedDB.open(IDB, 1); r.onupgradeneeded = () => r.result.createObjectStore('keys'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  let idbP = null;
+  const idb = () => idbP || (idbP = new Promise((res, rej) => {
+    const r = indexedDB.open(IDB, 2);
+    r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('keys')) d.createObjectStore('keys'); if (!d.objectStoreNames.contains('imgs')) d.createObjectStore('imgs'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => { idbP = null; rej(r.error); };
+  }));
+  async function idbPutS(st, k, v){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction(st,'readwrite'); tx.objectStore(st).put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+  async function idbGetS(st, k){ const db = await idb(); return new Promise((res, rej) => { const q = db.transaction(st).objectStore(st).get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+  async function idbDelS(st, k){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction(st,'readwrite'); tx.objectStore(st).delete(k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
   async function idbSet(k, v){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('keys','readwrite'); tx.objectStore('keys').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
   async function idbGet(k){ const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('keys').objectStore('keys').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
   async function idbDel(k){ const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('keys','readwrite'); tx.objectStore('keys').delete(k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
@@ -496,16 +822,16 @@
     if (DEMO) return items;
     const { data, error } = await sb.from(T_ITEMS).select('*').order('created_at', {ascending:false});
     if (error) throw error;
-    const out = [];
+    const out = []; skippedRows = 0;
     for (const r of data){
-      try { const u = unpack(await dec(r.body, r.iv)); out.push({ id:r.id, text:u.text, images:u.images, due:u.due, ...decStage(r.stage), created_at:r.created_at }); }
-      catch(e){ console.warn('復号できない行をスキップ', r.id); }
+      try { const u = unpack(await dec(r.body, r.iv)); out.push({ id:r.id, text:u.text, title:u.title, images:u.images, due:u.due, ...decStage(r.stage), created_at:r.created_at }); }
+      catch(e){ skippedRows++; console.warn('復号できない行をスキップ', r.id); }
     }
     return out;
   }
   async function dbInsert(it){
     if (DEMO) return;
-    const e = await enc(pack(it.text, it.images, it.due));
+    const e = await enc(pack(it.text, it.images, it.due, it.title));
     const { error } = await sb.from(T_ITEMS).insert({ id:it.id, body:e.body, iv:e.iv, stage:encStage(it), created_at:it.created_at });
     if (error) throw error;
   }
@@ -513,7 +839,7 @@
     if (DEMO) return;
     const row = { updated_at:new Date().toISOString() };
     if (patch.stage) row.stage = patch.stage;
-    if (patch.text !== undefined){ const e = await enc(pack(patch.text, patch.images)); row.body = e.body; row.iv = e.iv; }
+    if (patch.text !== undefined){ const e = await enc(pack(patch.text, patch.images, patch.due, patch.title)); row.body = e.body; row.iv = e.iv; }
     const { error } = await sb.from(T_ITEMS).update(row).eq('id', id);
     if (error) throw error;
   }
@@ -546,7 +872,7 @@
   const dropPending = id => { const p = readPending(); delete p[id]; writePending(p); };
   async function saveRow(it){
     if (DEMO) return;
-    const e = await enc(pack(it.text, it.images, it.due));
+    const e = await enc(pack(it.text, it.images, it.due, it.title));
     const row = { id:it.id, body:e.body, iv:e.iv, stage:encStage(it), created_at:it.created_at, updated_at:new Date().toISOString() };
     const p = readPending(); p[it.id] = row; writePending(p);
     const { error } = await sb.from(T_ITEMS).upsert(row);
@@ -571,7 +897,7 @@
   function addItem(){
     const ta = $('newText'); const text = ta.value.trim();
     if (!text && !newImgs.length) return;
-    const stage = (filter !== 'all' && filter !== 'trash') ? filter : 'memo';
+    const stage = STAGE_KEYS.includes(filter) ? filter : 'memo';
     const due = hasDue(stage) ? ($('newDue').value || roughValue($('newRough').value) || yearsValue($('newYears').value)) : '';
     const it = { id:uuid(), text, images:newImgs, due, stage, created_at:new Date().toISOString() };
     items.unshift(it); freshId = it.id;
@@ -591,8 +917,9 @@
     text = text.trim();
     const imgs = editImgs || (it && it.images) || []; editImgs = null;
     const due = editDue; editDue = '';
-    const changed = it && (text !== it.text || JSON.stringify(imgs) !== JSON.stringify(it.images || []) || due !== (it.due || ''));
-    if (changed && (text || imgs.length)){ it.text = text; it.images = imgs; it.due = due; guarded(() => saveRow(it)); }
+    const title = editTitle === null ? ((it && it.title) || '') : editTitle.trim(); editTitle = null;
+    const changed = it && (text !== it.text || JSON.stringify(imgs) !== JSON.stringify(it.images || []) || due !== (it.due || '') || title !== (it.title || ''));
+    if (changed && (text || imgs.length || title)){ it.text = text; it.images = imgs; it.due = due; it.title = title; guarded(() => saveRow(it)); }
     render();
   }
   // 「追加」「保存」を押さずに画面を離れたとき、入力中の内容をそのまま保存する
@@ -618,8 +945,11 @@
   }
   function purge(ids, msg){
     if (!ids.length || !confirm(msg)) return;
+    const gone = items.filter(x => ids.includes(x.id));
     items = items.filter(x => !ids.includes(x.id)); render();
-    guarded(() => dbDelete(ids));
+    const still = new Set(); items.forEach(x => (x.images || []).forEach(r => { if (!isLegacy(r)) still.add(r.id); }));
+    const imgIds = [...new Set(gone.flatMap(x => (x.images || []).filter(r => !isLegacy(r)).map(r => r.id)))].filter(id => !still.has(id));
+    guarded(async () => { await dbDelete(ids); if (imgIds.length) await deleteImages(imgIds); });
   }
   function clearDone(){
     const ids = items.filter(x => x.stage === 'done').map(x => x.id);
@@ -637,15 +967,15 @@
     const check = (it.stage === 'todo' || it.stage === 'yaritai' || it.stage === 'done')
       ? '<button class="check ' + (it.stage === 'yaritai' || it.from === 'yaritai' ? 'y' : '') + '" data-act="check" aria-label="完了にする"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '';
     const bodyHtml = isEdit
-      ? '<textarea class="edit-area" id="editArea">' + esc(it.text) + '</textarea><div class="imgs">' + thumbsHtml(editImgs || [], true) + '</div><div class="edit-actions">' + (hasDue(it.stage) ? '<span class="due-field">📅 <span class="lbl" id="editDueLbl">' + (editDue ? dueInfo(editDue).label : '') + '</span><select id="editRough">' + ROUGH_OPTS + '</select><input type="number" id="editYears" class="yrs" min="1" max="99" placeholder="○" value="' + ((/^(\d+)y:/.exec(editDue) || [])[1] || '') + '">年以内 <input type="date" id="editDue" value="' + esc(isDateDue(editDue) ? editDue : '') + '"><button class="x" data-act="clrdue" type="button" aria-label="期限を消す">✕</button></span>' : '') + '<button class="img-btn" data-act="addimg" type="button">📷 画像</button><button class="btn-sm" data-act="cancel">キャンセル</button><button class="btn-sm primary" data-act="save">保存</button></div>'
-      : '<div class="text" style="' + (open ? '-webkit-line-clamp:unset;' : '') + '">' + linkify(it.text) + '</div>' + (long && !open ? '<button class="more" data-act="more">続きを読む</button>' : '') +
-        ((it.images && it.images.length) ? '<div class="imgs">' + thumbsHtml(it.images, false) + '</div>' : '');
+      ? (editTitle !== null ? '<input class="edit-title" id="editTitle" type="text" placeholder="タイトル" enterkeyhint="next" value="' + esc(editTitle).replace(/"/g, '&quot;') + '">' : '<button class="title-add" data-act="addtitle" type="button">＋タイトル</button>') + '<textarea class="edit-area" id="editArea">' + esc(it.text) + '</textarea><div class="imgs">' + thumbsHtml(editImgs || [], { m:'edit', removable:true, dl:true }) + '</div><div class="edit-actions">' + (hasDue(it.stage) ? '<span class="due-field">📅 <span class="lbl" id="editDueLbl">' + (editDue ? dueInfo(editDue).label : '') + '</span><select id="editRough">' + ROUGH_OPTS + '</select><input type="number" id="editYears" class="yrs" min="1" max="99" placeholder="○" value="' + ((/^(\d+)y:/.exec(editDue) || [])[1] || '') + '">年以内 <input type="date" id="editDue" value="' + esc(isDateDue(editDue) ? editDue : '') + '"><button class="x" data-act="clrdue" type="button" aria-label="期限を消す">✕</button></span>' : '') + '<button class="img-btn" data-act="addimg" type="button">📷 画像</button><button class="btn-sm" data-act="cancel">キャンセル</button><button class="btn-sm primary" data-act="save">保存</button></div>'
+      : (it.title ? '<div class="ttl">' + esc(it.title) + '</div>' : '') + ((it.text || !(it.images && it.images.length)) ? '<div class="text" style="' + (open ? '-webkit-line-clamp:unset;' : '') + '">' + linkify(it.text) + '</div>' : '') + (long && !open ? '<button class="more" data-act="more">続きを読む</button>' : '') +
+        ((it.images && it.images.length) ? '<div class="imgs">' + thumbsHtml(it.images, { m:it.id, dl:true }) + '</div>' : '');
     const picker = '<div class="picker"><div class="picker-row">' + STAGES.map(s =>
       '<button class="pick' + (s.key === it.stage ? ' cur' : '') + '" data-act="stage" data-stage="' + s.key + '"><img src="' + s.img + '" alt="">' + s.label + '</button>').join('') +
-      '</div><div class="picker-foot"><button class="del" data-act="trash">ゴミ箱へ</button></div></div>';
+      '</div><div class="picker-foot"><button class="mrg" data-act="mergestart" type="button">⇄ 他のメモにまとめる</button><button class="del" data-act="trash">ゴミ箱へ</button></div></div>';
     if (it.stage === 'trash'){
-      return '<div class="cw"><div class="card in-trash" data-id="' + it.id + '"><div class="card-main"><div class="body"><div class="text" style="-webkit-line-clamp:4;">' + linkify(it.text) + '</div>' +
-        ((it.images && it.images.length) ? '<div class="imgs">' + thumbsHtml(it.images, false) + '</div>' : '') + '</div></div>' +
+      return '<div class="cw"><div class="card in-trash" data-id="' + it.id + '"><div class="card-main"><div class="body">' + (it.title ? '<div class="ttl">' + esc(it.title) + '</div>' : '') + '<div class="text" style="-webkit-line-clamp:4;">' + linkify(it.text) + '</div>' +
+        ((it.images && it.images.length) ? '<div class="imgs">' + thumbsHtml(it.images, { m:it.id, dl:true }) + '</div>' : '') + '</div></div>' +
         '<div class="trash-actions"><button class="btn-sm primary" data-act="restore">元に戻す</button><button class="btn-sm danger" data-act="purge">完全に削除</button><span class="date">' + fmtDate(it.created_at) + '</span></div></div></div>';
     }
     const trashBtn = delAskId === it.id
@@ -661,7 +991,7 @@
         (it.due ? '<button class="dm rm" data-act="dueset" data-v="clear" type="button">期限を消す</button>' : '') + '</div>';
       dueHtml = '<span class="due-wrap"><button class="due' + (di ? ' set' + di.cls : '') + '" data-act="duemenu" type="button">📅 ' + (di ? di.label : '期限') + '</button>' + menu + '</span>';
     }
-    return '<div class="cw"><button class="swdel" data-act="trash">削除</button><div class="card' + (it.stage === 'done' ? ' is-done' : '') + (isPick ? ' picking' : '') + (it.id === freshId ? ' fresh' : '') + '" data-id="' + it.id + '">' +
+    return '<div class="cw"><button class="swdel" data-act="trash">削除</button><div class="card' + (it.stage === 'done' ? ' is-done' : '') + (isPick ? ' picking' : '') + (it.id === freshId ? ' fresh' : '') + (it.id === mergeSrcId ? ' merge-src' : '') + '" data-id="' + it.id + '">' +
       '<div class="card-main">' + check + '<div class="body"' + (isEdit ? '' : ' data-act="edit"') + '>' + bodyHtml + '</div></div>' +
       '<div class="card-foot"><button class="stage-btn ' + st.key + '" data-act="pick"><img src="' + st.img + '" alt="">' + st.label + '</button>' + dueHtml + '<span class="date">' + fmtDate(it.created_at) + '</span>' + trashBtn + '</div>' +
       picker + '</div></div>';
@@ -672,9 +1002,14 @@
     const live = items.filter(x => x.stage !== 'trash');
     $('chips').innerHTML = '<button class="chip' + (filter==='all'?' active':'') + '" data-f="all">すべて<span class="n">' + live.length + '</span></button>' +
       SHOW_ORDER.map(k => { const s = stageOf(k); return '<button class="chip' + (filter===k?' active':'') + '" data-f="' + k + '">' + s.label + '<span class="n">' + cnt(k) + '</span></button>'; }).join('') +
+      '<button class="chip' + (filter==='images'?' active':'') + '" data-f="images">📷 画像<span class="n">' + live.reduce((n, x) => n + ((x.images || []).length), 0) + '</span></button>' +
       (cnt('trash') || filter === 'trash' ? '<button class="chip' + (filter==='trash'?' active':'') + '" data-f="trash">🗑 ゴミ箱<span class="n">' + cnt('trash') + '</span></button>' : '');
-    $('composeHint').textContent = (filter === 'all' || filter === 'trash') ? '「メモ」に入ります' : '「' + stageOf(filter).label + '」に入ります';
+    $('composeHint').textContent = STAGE_KEYS.includes(filter) ? '「' + stageOf(filter).label + '」に入ります' : '「メモ」に入ります';
     $('newDueWrap').classList.toggle('hidden', !hasDue(filter));
+    const mergeBar = mergeSrcId ? '<div class="merge-bar">まとめ先のメモをタップ<button data-act="mergecancel" type="button">キャンセル</button></div>' : '';
+    if (filter === 'images'){
+      $('list').innerHTML = mergeBar + imagesViewHtml(); freshId = null; hydrateImages(); return;
+    }
 
     let html = '';
     const keys = filter === 'all' ? SHOW_ORDER : [filter];
@@ -698,8 +1033,9 @@
     else if (query && !html.includes('class="cw"')){
       html = '<div class="empty"><img src="characters/memo.jpg" alt=""><p>「' + esc(query) + '」は見つかりませんでした。</p></div>';
     }
-    $('list').innerHTML = html;
+    $('list').innerHTML = mergeBar + html;
     freshId = null;
+    hydrateImages();
     const ea = $('editArea'); if (ea){ autoGrow(ea); ea.focus(); ea.setSelectionRange(ea.value.length, ea.value.length); }
   }
   function autoGrow(ta){ ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 400) + 'px'; }
@@ -736,6 +1072,25 @@
     if (e.target.classList.contains('due-in')){ try { e.target.showPicker(); } catch(_){} return; } // 期限: PCでもカレンダーを開く
     const link = e.target.closest('.text a');
     if (link){ e.preventDefault(); openExternal(link.getAttribute('href')); return; } // リンクは編集モードに入らず外部ブラウザで開く
+    if (mergeSrcId){   // 「まとめる」: まとめ先のカードを選ぶ
+      const a = e.target.closest('[data-act]');
+      if (a && a.dataset.act === 'mergecancel'){ mergeSrcId = null; render(); return; }
+      const c = e.target.closest('.card');
+      if (c && !c.classList.contains('in-trash')) mergeInto(c.dataset.id);
+      return;
+    }
+    {   // 画像の操作（タップ＝コピーはクリップボード書き込みを即座に呼ぶため最優先で処理）
+      const a = e.target.closest('[data-act]'), act = a && a.dataset.act;
+      if (act === 'copyimg'){ copyImage(refFromEl(a)); return; }
+      if (act === 'zoomimg'){ zoomRef(refFromEl(a)); return; }
+      if (act === 'dlimg'){ downloadImage(refFromEl(a)); return; }
+      if (act === 'openmemo'){
+        const it = items.find(x => x.id === a.dataset.id); if (!it) return;
+        filter = it.stage; if (it.stage === 'done') doneOpen = true; freshId = it.id; render();
+        const el = document.querySelector('.card[data-id="' + it.id + '"]'); if (el) el.scrollIntoView({ block:'center' });
+        return;
+      }
+    }
     const actEl = e.target.closest('[data-act]'); if (!actEl) return;
     const card = e.target.closest('.card'); const id = card && card.dataset.id; const act = actEl.dataset.act;
     if (Date.now() - swipeAt < 400) return;                       // スワイプ直後のクリックは無視
@@ -743,11 +1098,8 @@
     if (card && card.classList.contains('swiped')){ card.classList.remove('swiped'); return; } // 開いたカードはタップで閉じる
     if (act !== 'trash' && delAskId){ delAskId = null; render(); }
     if (act !== 'duemenu' && act !== 'dueset' && act !== 'dueyears' && dueMenuId){ dueMenuId = null; render(); }
-    if (act === 'zoom'){
-      const imgs = (editImgs && editingId === id) ? editImgs : ((items.find(x => x.id === id) || {}).images || []);
-      zoom(imgs[+actEl.dataset.i]);
-    }
-    else if (act === 'rmimg'){ editImgs.splice(+actEl.dataset.i, 1); const t = $('editArea').value; render(); $('editArea').value = t; autoGrow($('editArea')); }
+    if (act === 'mergestart'){ mergeSrcId = id; pickingId = null; render(); }
+    else if (act === 'rmimg'){ editImgs.splice(+actEl.closest('.im').dataset.i, 1); const t = $('editArea').value; render(); $('editArea').value = t; autoGrow($('editArea')); }
     else if (act === 'addimg'){ $('fileIn').dataset.target = 'edit'; $('fileIn').click(); }
     else if (act === 'toggleDone'){ doneOpen = !doneOpen; render(); }
     else if (act === 'clearDone') clearDone();
@@ -760,7 +1112,7 @@
     else if (act === 'purge') purge([id], 'このメモを完全に削除しますか？元に戻せません。');
     else if (act === 'emptyTrash') purge(items.filter(x => x.stage === 'trash').map(x => x.id), 'ゴミ箱のメモをすべて完全に削除しますか？元に戻せません。');
     else if (act === 'more'){ expanded.add(id); render(); }
-    else if (act === 'edit'){ const cur = items.find(x => x.id === id) || {}; editingId = id; editImgs = [...(cur.images || [])]; editDue = cur.due || ''; pickingId = null; render(); }
+    else if (act === 'edit'){ const cur = items.find(x => x.id === id) || {}; editingId = id; editImgs = [...(cur.images || [])]; editDue = cur.due || ''; editTitle = cur.title ? cur.title : null; pickingId = null; render(); }
     else if (act === 'duemenu'){ dueMenuId = (dueMenuId === id) ? null : id; render(); }
     else if (act === 'dueset'){
       const it = items.find(x => x.id === id), v = actEl.dataset.v;
@@ -772,7 +1124,13 @@
       it.due = v; dueMenuId = null; render(); guarded(() => saveRow(it));
     }
     else if (act === 'clrdue'){ editDue = ''; $('editDue').value = ''; $('editRough').value = ''; $('editYears').value = ''; $('editDueLbl').textContent = ''; }
-    else if (act === 'cancel'){ editingId = null; editImgs = null; editDue = ''; render(); }
+    else if (act === 'addtitle'){
+      // 再描画せずボタンだけをタイトル欄に置き換える（本文の入力内容・変換中の状態に触れない）
+      editTitle = '';
+      actEl.insertAdjacentHTML('afterend', '<input class="edit-title" id="editTitle" type="text" placeholder="タイトル" enterkeyhint="next">');
+      actEl.remove(); $('editTitle').focus();
+    }
+    else if (act === 'cancel'){ editingId = null; editImgs = null; editDue = ''; editTitle = null; render(); }
     else if (act === 'save') saveEdit(id, $('editArea').value);
   });
   /* 左スワイプで「削除」を表示 */
@@ -800,7 +1158,7 @@
     swipeAt = Date.now();
     card.classList.toggle('swiped', base + dx < -44);
   });
-  $('list').addEventListener('input', e => { if (e.target.id === 'editArea') autoGrow(e.target); });
+  $('list').addEventListener('input', e => { if (e.target.id === 'editArea') autoGrow(e.target); if (e.target.id === 'editTitle') editTitle = e.target.value; });
   $('list').addEventListener('change', e => {
     if (e.target.id === 'editDue' || e.target.id === 'editRough' || e.target.id === 'editYears'){
       const id = e.target.id;
@@ -816,11 +1174,12 @@
     it.due = e.target.value; dueMenuId = null; render(); guarded(() => saveRow(it));
   });
   $('list').addEventListener('keydown', e => {
-    if (e.target.id !== 'editArea') return;
-    if (e.key === 'Escape'){ editingId = null; editImgs = null; editDue = ''; render(); }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ const id = e.target.closest('.card').dataset.id; saveEdit(id, e.target.value); }
+    if (e.target.id === 'editTitle' && e.key === 'Enter' && !e.isComposing && !(e.ctrlKey || e.metaKey)){ e.preventDefault(); $('editArea').focus(); return; } // タイトルでEnter→本文へ
+    if (e.target.id !== 'editArea' && e.target.id !== 'editTitle') return;
+    if (e.key === 'Escape'){ editingId = null; editImgs = null; editDue = ''; editTitle = null; render(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ const id = e.target.closest('.card').dataset.id; saveEdit(id, $('editArea').value); }
   });
-  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b){ filter = b.dataset.f; render(); } });
+  $('chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b){ filter = b.dataset.f; render(); } });   // まとめる途中でもカテゴリは切り替えられる
   $('q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); render(); });
   $('newRough').addEventListener('change', () => { $('newDue').value = ''; $('newYears').value = ''; });
   $('newDue').addEventListener('change', () => { $('newRough').value = ''; $('newYears').value = ''; });
@@ -833,24 +1192,61 @@
   $('addBtn').addEventListener('click', addItem);
   $('imgBtn').addEventListener('click', () => { $('fileIn').dataset.target = 'new'; $('fileIn').click(); });
   $('fileIn').addEventListener('change', async e => {
-    const files = e.target.files, edit = e.target.dataset.target === 'edit';
-    if (edit && editImgs){
-      const ta = $('editArea'), t = ta ? ta.value : '';
-      await addFiles(files, editImgs); render(); const ea = $('editArea'); if (ea){ ea.value = t; autoGrow(ea); }
-    } else { await addFiles(files, newImgs); renderNewImgs(); }
+    const files = [...e.target.files], edit = e.target.dataset.target === 'edit';
     e.target.value = '';
+    if (edit && editImgs) await addToEdit(files);
+    else { await addFiles(files, newImgs); renderNewImgs(); }
   });
+  $('fabCam').addEventListener('click', () => $('fabIn').click());
+  $('fabIn').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; quickAddFiles(files); });
+  $('fabPaste').addEventListener('click', pasteFromClipboard);
+  $('pasteX').addEventListener('click', hidePasteBox);
+  // 入力欄以外で画像を貼り付け → 画像メモを作る（編集中の本文で貼り付けたらそのメモに追加）
+  document.addEventListener('paste', e => {
+    const fs = [...(e.clipboardData ? e.clipboardData.files : [])].filter(f => f.type.startsWith('image/'));
+    if (!fs.length || $('app').classList.contains('hidden')) return;
+    const t = e.target;
+    if (t.id === 'newText') return;   // 新規欄は既存の処理（そのメモに添付）
+    if (t.id === 'editArea' || t.id === 'editTitle'){ e.preventDefault(); addToEdit(fs); return; }
+    if ((t.tagName === 'INPUT' && t.id !== 'pasteIn') || t.tagName === 'TEXTAREA') return;
+    e.preventDefault(); hidePasteBox(); quickAddFiles(fs);
+  });
+  $('pasteIn').addEventListener('input', () => { $('pasteIn').value = ''; });
+  // PC: ドラッグ＆ドロップ（新規欄→添付、編集中のカード→そのメモに追加、それ以外→画像メモを作る）
+  document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+  document.addEventListener('drop', e => {
+    const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])].filter(f => f.type.startsWith('image/'));
+    if (!fs.length) return;
+    e.preventDefault();
+    if ($('app').classList.contains('hidden')) return;
+    const t = e.target.closest ? e.target : e.target.parentElement;
+    if (t && t.closest('.compose')){ addFiles(fs, newImgs).then(renderNewImgs); return; }
+    if (editingId && t && t.closest('.card[data-id="' + editingId + '"]')){ addToEdit(fs); return; }
+    quickAddFiles(fs);
+  });
+  // スマホ: 文字入力中は右下のボタンを隠す（キーボードの上に重ならないように）
+  const TYPING = 'textarea, input[type=text], input[type=search], input[type=number], input[type=date]';
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches(TYPING)) document.body.classList.add('typing'); });
+  document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !a.matches || !a.matches(TYPING)) document.body.classList.remove('typing'); }, 60));
   $('newText').addEventListener('paste', async e => {
     const fs = [...(e.clipboardData ? e.clipboardData.files : [])].filter(f => f.type.startsWith('image/'));
     if (fs.length){ e.preventDefault(); await addFiles(fs, newImgs); renderNewImgs(); }
   });
   $('newImgs').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b) return;
-    if (b.dataset.act === 'rmimg'){ newImgs.splice(+b.dataset.i, 1); renderNewImgs(); }
-    else if (b.dataset.act === 'zoom') zoom(newImgs[+b.dataset.i]);
+    const act = b.dataset.act, ref = refFromEl(b);
+    if (act === 'copyimg') copyImage(ref);
+    else if (act === 'zoomimg') zoomRef(ref);
+    else if (act === 'rmimg'){ newImgs.splice(+b.closest('.im').dataset.i, 1); renderNewImgs(); }
   });
-  $('lightbox').addEventListener('click', () => $('lightbox').classList.add('hidden'));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('lightbox').classList.add('hidden'); });
+  // 拡大画面: 背景タップで閉じる。画像そのもののタップでは閉じない（ピンチ・長押しのため）
+  $('lightbox').addEventListener('click', e => {
+    const b = e.target.closest('[data-lb]');
+    if (b){ const k = b.dataset.lb; if (k === 'copy') copyImage(lbRef); else if (k === 'dl') downloadImage(lbRef); else closeLightbox(); return; }
+    if (e.target.tagName === 'IMG') return;
+    closeLightbox();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
   $('newText').addEventListener('input', e => autoGrow(e.target));
   $('newText').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter'){ e.preventDefault(); addItem(); } });
   $('lockBtn').addEventListener('click', async () => {
@@ -872,7 +1268,7 @@
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden'){ autoSaveOnLeave(); return; }
-    if (!DEMO && masterKey) flushPending().catch(e => console.error(e)).finally(resync);
+    if (!DEMO && masterKey) flushPending().catch(e => console.error(e)).then(() => flushPendingImgs()).catch(e => console.error(e)).finally(resync);
   });
   window.addEventListener('pagehide', autoSaveOnLeave);
 
@@ -915,9 +1311,12 @@
   async function start(){
     showApp(); setSync('', '同期中');
     try { await flushPending(); } catch(e){ console.error(e); }
-    try { items = await loadAll(); setSync('ok','同期済み'); }
+    try { await flushPendingImgs(); } catch(e){ console.error(e); }
+    let loaded = false;
+    try { items = await loadAll(); setSync('ok','同期済み'); loaded = true; }
     catch(e){ console.error(e); setSync('err','同期できません'); }
     render(); if (!DEMO) subscribe();
+    if (loaded && !DEMO) migrateLegacyImages().then(cleanupImages).catch(e => console.error(e));
   }
   async function init(){
     if (DEMO){
@@ -930,6 +1329,7 @@
         { id:'7', text:'更新手続き（期限切れ）', stage:'todo', due:ymd(-2), created_at:d(5) },
         { id:'3', text:'ホームページのトップを作り直したい。事務所の紹介と料金の目安、相談の流れが一目で分かるようにして、スマホでも読みやすくする。写真は使わず、文字とイラストだけで落ち着いた雰囲気にしたい。あとで参考サイトも集める。', stage:'yaritai', due:ymd(3), created_at:d(4) },
         { id:'4', text:'マインドマップにコメントをつけたい', stage:'memo', created_at:d(0) },
+        { id:'8', title:'ふるさと納税', text:'上限額を確認してから申し込む。\n返礼品は年内に決める。', stage:'memo', created_at:d(1) },
         { id:'5', text:'旧素材帳を削除', stage:'done', created_at:d(3) }
       ];
       return start();
