@@ -1,4 +1,4 @@
-const CACHE_NAME = 'memo-list-v7';
+const CACHE_NAME = 'memo-list-v8';
 const STATIC_ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
