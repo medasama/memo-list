@@ -1,4 +1,4 @@
-const CACHE_NAME = 'memo-list-v9';
+const CACHE_NAME = 'memo-list-v10';
 const STATIC_ASSETS = [
   './manifest.json',
   './icons/icon-192.png',
@@ -27,9 +27,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // 更新の確認（no-store）はキャッシュを通さない
+  if (event.request.cache === 'no-store') return;
   // ページ本体は常にネットワーク優先（リダイレクト入りのキャッシュ返却を避ける）
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+    // 新しい版がすぐ届くよう、ブラウザのキャッシュを使わずサーバーに確かめる
+    event.respondWith(fetch(new Request(event.request, { cache: 'no-cache' })).catch(() => fetch(event.request)).catch(() => caches.match('./index.html')));
     return;
   }
   event.respondWith(

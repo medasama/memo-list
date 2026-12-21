@@ -287,6 +287,11 @@
     opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
   }
   .toast.show{opacity:1; transform:translate(-50%,0);}
+  .upd-bar{
+    position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 10px); transform:translateX(-50%); z-index:60;
+    background:var(--ink); color:#fff; font-size:13.5px; padding:8px 16px; border-radius:999px; border:none; cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.18); white-space:nowrap;
+  }
 
   /* PC: 画面を広く使い、カードを2列に並べる（スマホは従来どおり縦長） */
   @media (min-width:900px){
@@ -361,6 +366,7 @@
   <input type="file" id="fabIn" accept="image/*" multiple class="hidden">
 </div>
 <div class="toast" id="toast"></div>
+<button class="upd-bar hidden" id="updBar" type="button">新しい版があります（タップで更新）</button>
 <div class="lightbox hidden" id="lightbox"><button class="x" data-lb="close" aria-label="閉じる">×</button><img alt=""><div class="lb-bar"><button data-lb="copy" type="button">📋 コピー</button><button data-lb="dl" class="pc-only" type="button">⇓ 保存</button></div><p class="lb-hint sp-only">画像を長押しで「写真に保存」</p></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1392,7 +1398,7 @@
     let loaded = false;
     try { items = await loadAll(); setSync('ok','同期済み'); loaded = true; }
     catch(e){ console.error(e); setSync('err','同期できません'); }
-    render(); if (!DEMO) subscribe();
+    render(); restoreCompose(); if (!DEMO) subscribe();
     if (loaded && !DEMO) migrateLegacyImages().then(cleanupImages).catch(e => console.error(e));
   }
   async function init(){
@@ -1431,7 +1437,67 @@
   }
   init();
 
-  if ('serviceWorker' in navigator && !DEMO) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  /* ---------- 更新の反映 ---------- */
+  // ホーム画面アプリは閉じずに裏で残るため、新しい版を公開しても古い画面のまま動き続ける。
+  // 画面に戻ったとき（と開いている間は10分ごと）に公開中の index.html を確かめ、変わっていたら読み直す。
+  // 入力中・編集中は勝手に読み直さず、上に「新しい版があります」を出す
+  let swReg = null, bootHash = null, lastCheck = 0, newVersion = false;
+  async function pageHash(){
+    const r = await fetch(location.pathname + '?_upd=' + Date.now(), { cache:'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(await r.text()));
+    return b64(new Uint8Array(buf));
+  }
+  const busy = () => !!($('newText').value.trim() || newImgs.length || draftId || editingId || composing || mergeSrcId || lbRef ||
+    (!$('gate').classList.contains('hidden') && ($('gateInput').value || $('gateInput2').value)));
+  async function checkUpdate(force){
+    if (DEMO || !bootHash || document.visibilityState !== 'visible') return;
+    if (!force && Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    if (swReg) swReg.update().catch(() => {});
+    let h; try { h = await pageHash(); } catch(e){ return; }   // 通信できないときは何もしない
+    if (h === bootHash) return;
+    newVersion = true;
+    if (busy()) $('updBar').classList.remove('hidden');
+    else updReload();
+  }
+  // 念のため、読み直しが続けて起きないようにする（30秒に1回まで）
+  function updReload(){
+    let last = 0; try { last = +sessionStorage.getItem('memo_upd_at') || 0; } catch(e){}
+    if (Date.now() - last < 30000) return;
+    try { sessionStorage.setItem('memo_upd_at', Date.now()); } catch(e){}
+    location.reload();
+  }
+  // 入力中の内容を保存してから読み直す（書きかけは読み直したあと入力欄に戻す）
+  async function reloadSafely(){
+    $('updBar').textContent = '保存して更新しています…';
+    clearTimeout(draftTimer); clearTimeout(editTimer);
+    const text = $('newText').value;
+    if (text.trim() || newImgs.length || draftId) saveDraft();
+    if (editingId) saveEditLive();
+    if (draftId) { try { sessionStorage.setItem('memo_restore_compose', JSON.stringify({ id:draftId, text })); } catch(e){} }
+    // 送信待ちの控えがなくなるまで待つ（最大6秒。控えは端末に残るので、待ちきれなくても次に開いたとき送り直す）
+    const t0 = Date.now();
+    await new Promise(r => setTimeout(r, 400));
+    while (Object.keys(readPending()).length && Date.now() - t0 < 6000) await new Promise(r => setTimeout(r, 300));
+    try { sessionStorage.removeItem('memo_upd_at'); } catch(e){}
+    location.reload();
+  }
+  function restoreCompose(){
+    let o = null; try { o = JSON.parse(sessionStorage.getItem('memo_restore_compose') || 'null'); sessionStorage.removeItem('memo_restore_compose'); } catch(e){}
+    if (!o) return;
+    const it = items.find(x => x.id === o.id && x.stage !== 'trash'); if (!it) return;
+    draftId = it.id; newImgs = [...(it.images || [])]; renderNewImgs();
+    const ta = $('newText'); ta.value = o.text || it.text; autoGrow(ta); render();
+  }
+  $('updBar').addEventListener('click', reloadSafely);
+  // 入力が終わって手が空いたら、そのとき読み直す
+  setInterval(() => { if (newVersion && !busy() && document.visibilityState === 'visible') updReload(); }, 5000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(true); });
+  setInterval(() => checkUpdate(false), 10 * 60000);
+  if (!DEMO) pageHash().then(h => { bootHash = h; }).catch(() => {});
+
+  if ('serviceWorker' in navigator && !DEMO) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).then(r => { swReg = r; }).catch(()=>{}));
 })();
 </script>
 </body>
