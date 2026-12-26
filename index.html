@@ -26,6 +26,7 @@
     --s-yaritai:#a05a7a; --s-yaritai-bg:#f6e8ef;
     --s-todo:#3d6a8f;   --s-todo-bg:#e6eef5;
     --s-done:#5f8a6a;   --s-done-bg:#e8f1ea;
+    --chloe:#6f5a9c;    --chloe-bg:#eeeaf6;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;}
@@ -146,7 +147,7 @@
   .edit-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:8px;}
   .btn-sm{border:1px solid var(--line); background:transparent; border-radius:999px; font-size:13.5px; padding:6px 16px; cursor:pointer; color:var(--soft);}
   .btn-sm.primary{background:var(--ink); border-color:var(--ink); color:#fff;}
-  .card-foot{display:flex; align-items:center; gap:8px; margin-top:6px; padding-left:0;}
+  .card-foot{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:6px; padding-left:0;}
   .stage-btn{
     display:inline-flex; align-items:center; gap:5px; border:none; border-radius:999px;
     padding:2px 12px 2px 3px; font-size:13px; font-weight:600; cursor:pointer;
@@ -171,6 +172,21 @@
   .picker-foot{display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:2px 14px; margin-top:8px;}
   .picker-foot .pin{border:none; background:none; color:var(--accent); font-size:13px; cursor:pointer; padding:4px 0; margin-right:auto;}
   .pin-mark{font-size:12px; margin-right:2px;}
+  /* クロエマーク・クロエへ渡す */
+  .picker-foot .cm{border:none; background:none; color:var(--chloe); font-size:13px; cursor:pointer; padding:4px 0;}
+  .chloe-mark{border:none; background:var(--chloe-bg); color:var(--chloe); font-size:12px; font-weight:600; border-radius:999px; padding:3px 10px; cursor:pointer; white-space:nowrap;}
+  .chloe-row{display:flex; justify-content:flex-end; margin:2px 0 8px;}
+  .chloe-btn{border:1px solid var(--chloe); background:var(--chloe-bg); color:var(--chloe); font-size:14px; font-weight:600; padding:6px 16px; border-radius:999px; cursor:pointer;}
+  .chloe-btn.none{border-color:var(--line); background:transparent; color:var(--faint); font-weight:400;}
+  .hand{position:fixed; inset:0; z-index:55; background:rgba(43,48,53,.45); display:flex; align-items:center; justify-content:center; padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);}
+  .hand-box{background:var(--card); border-radius:16px; width:100%; max-width:640px; max-height:100%; display:flex; flex-direction:column; padding:14px 16px;}
+  .hand-head{display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:700;}
+  .hand-head button{border:none; background:none; font-size:22px; line-height:1; color:var(--soft); cursor:pointer; padding:6px 8px;}
+  .hand-text{flex:1; min-height:80px; overflow:auto; margin:8px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg); font:inherit; font-size:14px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; -webkit-user-select:text; user-select:text;}
+  .hand-keep{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--soft); padding:4px 0; cursor:pointer;}
+  .hand-keep input{width:18px; height:18px; margin:0;}
+  .hand-acts{display:flex; gap:10px; margin-top:8px;}
+  .hand-acts button{flex:1; padding:11px;}
   .del{border:none; background:none; color:var(--danger); font-size:13px; cursor:pointer; padding:4px 0;}
 
   /* 画像 */
@@ -284,7 +300,7 @@
   .toast{
     position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 24px); transform:translate(-50%, 20px);
     background:var(--ink); color:#fff; font-size:13.5px; padding:8px 16px; border-radius:999px;
-    opacity:0; transition:opacity .2s, transform .2s; pointer-events:none;
+    opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:70;
   }
   .toast.show{opacity:1; transform:translate(-50%,0);}
   .upd-bar{
@@ -334,6 +350,7 @@
     </div>
   </header>
   <div class="wrap">
+    <div class="chloe-row"><button class="chloe-btn none" id="chloeBtn" type="button">クロエへ渡す（0件）</button></div>
     <div class="compose">
       <textarea id="newText" rows="2" placeholder="思いついたことを書く"></textarea>
       <div class="imgs" id="newImgs"></div>
@@ -364,6 +381,14 @@
   </div>
   <div class="paste-box hidden" id="pasteBox"><input type="text" id="pasteIn" placeholder="ここを長押し→「ペースト」" autocomplete="off"><button id="pasteX" type="button" aria-label="閉じる">×</button></div>
   <input type="file" id="fabIn" accept="image/*" multiple class="hidden">
+</div>
+<div class="hand hidden" id="hand" role="dialog" aria-modal="true" aria-labelledby="handTitle">
+  <div class="hand-box">
+    <div class="hand-head"><span id="handTitle"></span><button id="handX" type="button" aria-label="閉じる">×</button></div>
+    <div class="hand-text" id="handText" tabindex="0"></div>
+    <label class="hand-keep"><input type="checkbox" id="handKeep">マークを残す</label>
+    <div class="hand-acts"><button class="btn-add" id="handCopy" type="button">コピー</button><button class="btn-add hidden" id="handShare" type="button">共有</button></div>
+  </div>
 </div>
 <div class="toast" id="toast"></div>
 <button class="upd-bar hidden" id="updBar" type="button">新しい版があります（タップで更新）</button>
@@ -491,11 +516,11 @@
   const ROUGH_OPTS = '<option value="">ざっくり</option><option value="week">今週中</option><option value="month">今月中</option><option value="year">今年中</option><option value="next">来年中</option><option value="someday">いつか</option>';
 
   /* ---------- 画像（縮小・JPEG変換して本文と一緒に暗号化保存） ---------- */
-  // 画像・期限・タイトル・ピンなし＝従来どおり平文テキストのまま。あり＝先頭に \u0000 を付けたJSON（t:本文 i:画像 d:期限 h:タイトル p:ピン留め）
-  const pack = (text, imgs, due, title, pin) => ((imgs && imgs.length) || due || title || pin) ? '\u0000' + JSON.stringify({ t:text, i:(imgs || []), d:(due || undefined), h:(title || undefined), p:(pin ? 1 : undefined) }) : text;
+  // 画像・期限・タイトル・ピン・クロエマークなし＝従来どおり平文テキストのまま。あり＝先頭に \u0000 を付けたJSON（t:本文 i:画像 d:期限 h:タイトル p:ピン留め c:クロエマーク）
+  const pack = (text, imgs, due, title, pin, mark) => ((imgs && imgs.length) || due || title || pin || mark) ? '\u0000' + JSON.stringify({ t:text, i:(imgs || []), d:(due || undefined), h:(title || undefined), p:(pin ? 1 : undefined), c:(mark ? 1 : undefined) }) : text;
   const unpack = raw => {
-    if (raw.charCodeAt(0) === 0){ try { const o = JSON.parse(raw.slice(1)); return { text:o.t || '', images:o.i || [], due:o.d || '', title:o.h || '', pinned:!!o.p }; } catch(e){} }
-    return { text:raw, images:[], due:'', title:'', pinned:false };
+    if (raw.charCodeAt(0) === 0){ try { const o = JSON.parse(raw.slice(1)); return { text:o.t || '', images:o.i || [], due:o.d || '', title:o.h || '', pinned:!!o.p, marked:!!o.c }; } catch(e){} }
+    return { text:raw, images:[], due:'', title:'', pinned:false, marked:false };
   };
   /* ---------- 画像: 別テーブル(memo_images)に暗号化して保存。端末(IndexedDB)にも控えを置く ---------- */
   // メモの images は参照 {id, mime, at(入れた日時)} の配列。古い形式（dataURL文字列）も読めるようにしてある
@@ -780,6 +805,7 @@
     const addText = [(src.title && src.title !== dst.title && dst.title) ? src.title : '', src.text || ''].filter(Boolean).join('\n');
     if (addText) dst.text = dst.text ? dst.text + '\n' + addText : addText;
     if (!dst.title && src.title) dst.title = src.title;
+    if (src.marked && canMark(src)) dst.marked = true;
     if (!dst.due && src.due && hasDue(dst.stage)) dst.due = src.due;
     mergeSrcId = null;
     guarded(() => saveRow(dst));
@@ -836,24 +862,25 @@
     if (DEMO) return items;
     const { data, error } = await sb.from(T_ITEMS).select('*').order('created_at', {ascending:false});
     if (error) throw error;
-    const out = []; skippedRows = 0;
+    const out = [], pm = readMarks(); skippedRows = 0;
     for (const r of data){
-      try { const u = unpack(await dec(r.body, r.iv)); out.push({ id:r.id, text:u.text, title:u.title, images:u.images, due:u.due, pinned:u.pinned, ...decStage(r.stage), created_at:r.created_at }); }
+      try { const u = unpack(await dec(r.body, r.iv)); out.push({ id:r.id, text:u.text, title:u.title, images:u.images, due:u.due, pinned:u.pinned, marked:r.id in pm ? !!pm[r.id] : u.marked, ...decStage(r.stage), created_at:r.created_at, updated_at:r.updated_at }); }
       catch(e){ skippedRows++; console.warn('復号できない行をスキップ', r.id); }
     }
     return out;
   }
   async function dbInsert(it){
     if (DEMO) return;
-    const e = await enc(pack(it.text, it.images, it.due, it.title, it.pinned));
+    const e = await enc(pack(it.text, it.images, it.due, it.title, it.pinned, it.marked));
     const { error } = await sb.from(T_ITEMS).insert({ id:it.id, body:e.body, iv:e.iv, stage:encStage(it), created_at:it.created_at });
     if (error) throw error;
   }
   async function dbUpdate(id, patch){
     if (DEMO) return;
     const row = { updated_at:new Date().toISOString() };
+    const cur = items.find(x => x.id === id); if (cur) cur.updated_at = row.updated_at;
     if (patch.stage) row.stage = patch.stage;
-    if (patch.text !== undefined){ const e = await enc(pack(patch.text, patch.images, patch.due, patch.title, patch.pinned)); row.body = e.body; row.iv = e.iv; }
+    if (patch.text !== undefined){ const e = await enc(pack(patch.text, patch.images, patch.due, patch.title, patch.pinned, patch.marked)); row.body = e.body; row.iv = e.iv; }
     const { error } = await sb.from(T_ITEMS).update(row).eq('id', id);
     if (error) throw error;
   }
@@ -873,9 +900,13 @@
     return { stage:a, from:b || null };
   };
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c==='x'?r:(r&3|8)).toString(16); }));
+  const inflight = new Set();   // 保存の途中のもの（クロエマークは、これらが終わってから書く）
   async function guarded(fn){
-    try { await fn(); setSync('ok','同期済み'); }
-    catch(e){ console.error(e); setSync('err','同期できません'); toast('保存に失敗しました'); }
+    const run = (async () => {
+      try { await fn(); setSync('ok','同期済み'); }
+      catch(e){ console.error(e); setSync('err','同期できません'); toast('保存に失敗しました'); }
+    })();
+    inflight.add(run); await run; inflight.delete(run);
   }
 
   /* ---------- 送信待ちの控え（画面を離れた・通信失敗時でも消えないように） ---------- */
@@ -886,8 +917,9 @@
   const dropPending = id => { const p = readPending(); delete p[id]; writePending(p); };
   async function saveRow(it){
     if (DEMO) return;
-    const e = await enc(pack(it.text, it.images, it.due, it.title, it.pinned));
+    const e = await enc(pack(it.text, it.images, it.due, it.title, it.pinned, it.marked));
     const row = { id:it.id, body:e.body, iv:e.iv, stage:encStage(it), created_at:it.created_at, updated_at:new Date().toISOString() };
+    it.updated_at = row.updated_at;
     const p = readPending(); p[it.id] = row; writePending(p);
     const { error } = await sb.from(T_ITEMS).upsert(row);
     if (error) throw error;
@@ -905,6 +937,114 @@
       const { error:e2 } = await sb.from(T_ITEMS).upsert(p[id]);
       if (!e2) dropPending(id);
     }
+  }
+
+  /* ---------- クロエマークの保存 ---------- */
+  // マークは本文と同じ暗号化データの中にある。付け外しで他の端末の編集を消さないよう、サーバーの最新の行を読み、マークだけを変えて書き戻す。
+  // 更新日（updated_at）は内容の更新日として渡すので、マークの付け外しでは変えない。
+  const PENDING_MARK_KEY = 'memo_pending_marks';   // 送信待ちのマーク {id: 1|0}
+  const readMarks = () => { try { return JSON.parse(localStorage.getItem(PENDING_MARK_KEY) || '{}'); } catch(e){ return {}; } };
+  const writeMarks = m => { try { localStorage.setItem(PENDING_MARK_KEY, JSON.stringify(m)); } catch(e){ console.warn('控えを保存できません', e); } };
+  async function writeMark(id, on){
+    for (let n = 0; n < 4; n++){
+      const { data:r, error } = await sb.from(T_ITEMS).select('id,body,iv,updated_at').eq('id', id).maybeSingle();
+      if (error) throw error;
+      if (!r) return;   // 他の端末で完全に削除されていた
+      const u = unpack(await dec(r.body, r.iv));
+      if (u.marked === !!on) return;
+      const e = await enc(pack(u.text, u.images, u.due, u.title, u.pinned, on));
+      // 読んでから書くまでの間に他で更新されていたら書かずに、読み直す
+      const { data:done, error:e2 } = await sb.from(T_ITEMS).update({ body:e.body, iv:e.iv }).eq('id', id).eq('updated_at', r.updated_at).select('id');
+      if (e2) throw e2;
+      if (done && done.length) return;
+    }
+    throw new Error('クロエマークを保存できませんでした');
+  }
+  async function flushMarks(){
+    if (DEMO || !sb) return;
+    let err = null;
+    const m = readMarks();
+    for (const id of Object.keys(m)){
+      try {
+        await writeMark(id, m[id]);
+        const now = readMarks(); if (now[id] === m[id]){ delete now[id]; writeMarks(now); }
+      } catch(e){ err = e; }
+    }
+    if (err) throw err;
+  }
+  function setMarks(ids, on){
+    if (editingId) saveEditLive();   // 描き直しで編集中の文字を失わないように
+    ids.forEach(id => { const it = items.find(x => x.id === id); if (it) it.marked = on; });
+    render();
+    if (DEMO) return;
+    const m = readMarks(); ids.forEach(id => { m[id] = on ? 1 : 0; }); writeMarks(m);
+    const before = [...inflight];
+    guarded(async () => { await Promise.all(before); await flushPending(); await flushMarks(); });
+  }
+
+  /* ---------- クロエへ渡す ---------- */
+  const canMark = it => ['memo','yaritai','todo'].includes(it.stage);
+  const markedItems = () => ['todo','memo','yaritai'].flatMap(k => sortForShow(k, items.filter(x => x.marked && x.stage === k && x.id !== draftId)));
+  const fmtFull = iso => { const d = new Date(iso); return ymdOf(d).replace(/-/g, '/') + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+  // 期限: 後から読んでも分かるよう「今月中」などではなく年月日で書く
+  function dueText(due){
+    if (!due) return 'なし';
+    if (due === 'someday') return 'いつか';
+    if (/^\d+y:/.test(due)){ const [n, e] = due.split(':'); return parseInt(n, 10) + '年以内（' + e.replace(/-/g, '/') + 'まで）'; }
+    if (/^\d{4}$/.test(due)) return due + '年中';
+    if (isMonthDue(due)) return due.slice(0, 4) + '年' + +due.slice(5) + '月中';
+    return due.replace(/-/g, '/');
+  }
+  function handoffText(list){
+    return 'メモ帳から（' + list.length + '件）\n' + list.map((it, i) =>
+      '\n━━ ' + (i + 1) + '/' + list.length + ' ━━\n' +
+      '段階：' + stageOf(it.stage).label + '\n' +
+      'タイトル：' + (it.title || 'なし') + '\n' +
+      '期限：' + dueText(hasDue(it.stage) ? it.due : '') + '\n' +
+      'ピン留め：' + (it.pinned ? 'あり' : 'なし') + '\n' +
+      '作成日：' + fmtFull(it.created_at) + '\n' +
+      '更新日：' + fmtFull(it.updated_at || it.created_at) + '\n' +
+      'ID：' + it.id + '\n' +
+      '本文：' + (it.text ? '\n' + it.text : 'なし') + '\n').join('');
+  }
+  let hand = null;   // プレビュー中の内容 {ids, text}。開いた時点の内容をそのまま渡す
+  function openHand(){
+    if (editingId) saveEditLive();
+    const list = markedItems();
+    if (!list.length){ toast('クロエマークの付いた項目がありません'); return; }
+    hand = { ids:list.map(x => x.id), text:handoffText(list) };
+    $('handTitle').textContent = 'クロエへ渡す（' + list.length + '件）';
+    $('handText').textContent = hand.text; $('handKeep').checked = false;
+    let ok = false; try { ok = !!navigator.share && (!navigator.canShare || navigator.canShare({ text:hand.text })); } catch(e){}
+    $('handShare').classList.toggle('hidden', !ok);
+    $('hand').classList.remove('hidden'); $('handText').scrollTop = 0;
+  }
+  function closeHand(){ hand = null; $('hand').classList.add('hidden'); }
+  function finishHand(h, word){
+    const keep = $('handKeep').checked;
+    if (hand === h) closeHand();
+    if (!keep) setMarks(h.ids, false);
+    toast(word + (keep ? '（マークは残しました）' : '（マークを外しました）'));
+  }
+  async function copyText(text){
+    try { await navigator.clipboard.writeText(text); return true; } catch(e){}
+    // クリップボードAPIが使えないとき
+    const ta = document.createElement('textarea'); ta.value = text; ta.readOnly = true;
+    ta.style.cssText = 'position:fixed; top:0; left:0; opacity:0; font-size:16px;';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+    ta.remove(); return ok;
+  }
+  async function copyHand(){
+    const h = hand; if (!h) return;
+    if (await copyText(h.text)) finishHand(h, 'コピーしました');
+    else toast('コピーできませんでした');
+  }
+  async function shareHand(){
+    const h = hand; if (!h) return;
+    try { await navigator.share({ text:h.text }); }
+    catch(e){ if (e.name !== 'AbortError') toast('共有できませんでした'); return; }   // 取りやめ・失敗のときはマークを外さない
+    finishHand(h, '共有しました');
   }
 
   /* ---------- 操作 ---------- */
@@ -1046,7 +1186,7 @@
         ((it.images && it.images.length) ? '<div class="imgs">' + thumbsHtml(it.images, { m:it.id, dl:true }) + '</div>' : '');
     const picker = '<div class="picker"><div class="picker-row">' + STAGES.map(s =>
       '<button class="pick' + (s.key === it.stage ? ' cur' : '') + '" data-act="stage" data-stage="' + s.key + '"><img src="' + s.img + '" alt="">' + s.label + '</button>').join('') +
-      '</div><div class="picker-foot"><button class="pin" data-act="pin" type="button">' + (it.pinned ? '📌 ピン留めを外す' : '📌 ピン留め') + '</button><button class="mrg" data-act="mergestart" type="button">⇄ 他のメモにまとめる</button><button class="del" data-act="trash">ゴミ箱へ</button></div></div>';
+      '</div><div class="picker-foot"><button class="pin" data-act="pin" type="button">' + (it.pinned ? '📌 ピン留めを外す' : '📌 ピン留め') + '</button>' + (canMark(it) ? '<button class="cm" data-act="mark" type="button">' + (it.marked ? '◆ クロエマークを外す' : '◇ クロエマーク') + '</button>' : '') + '<button class="mrg" data-act="mergestart" type="button">⇄ 他のメモにまとめる</button><button class="del" data-act="trash">ゴミ箱へ</button></div></div>';
     if (it.stage === 'trash'){
       return '<div class="cw"><div class="card in-trash" data-id="' + it.id + '"><div class="card-main"><div class="body">' + (it.title ? '<div class="ttl">' + esc(it.title) + '</div>' : '') + '<div class="text" style="-webkit-line-clamp:4;">' + linkify(it.text) + '</div>' +
         ((it.images && it.images.length) ? '<div class="imgs">' + thumbsHtml(it.images, { m:it.id, dl:true }) + '</div>' : '') + '</div></div>' +
@@ -1068,7 +1208,7 @@
     }
     return '<div class="cw"><button class="swdel" data-act="trash">削除</button><div class="card' + (it.stage === 'done' ? ' is-done' : '') + (isPick ? ' picking' : '') + (it.id === freshId ? ' fresh' : '') + (it.id === mergeSrcId ? ' merge-src' : '') + '" data-id="' + it.id + '">' +
       '<div class="card-main">' + check + '<div class="body"' + (isEdit ? '' : ' data-act="edit"') + '>' + bodyHtml + '</div></div>' +
-      '<div class="card-foot"><button class="stage-btn ' + st.key + '" data-act="pick"><img src="' + st.img + '" alt="">' + st.label + '</button>' + (it.pinned ? '<span class="pin-mark" title="ピン留め">📌</span>' : '') + dueHtml + '<span class="date">' + fmtDate(it.created_at) + '</span>' + trashBtn + '</div>' +
+      '<div class="card-foot"><button class="stage-btn ' + st.key + '" data-act="pick"><img src="' + st.img + '" alt="">' + st.label + '</button>' + (it.pinned ? '<span class="pin-mark" title="ピン留め">📌</span>' : '') + (it.marked && canMark(it) ? '<button class="chloe-mark" data-act="mark" type="button" aria-label="クロエマークを外す">◆ クロエ</button>' : '') + dueHtml + '<span class="date">' + fmtDate(it.created_at) + '</span>' + trashBtn + '</div>' +
       picker + '</div></div>';
   }
   function render(){
@@ -1076,6 +1216,8 @@
     const shown = items.filter(x => x.id !== draftId);   // 書きかけ（新規入力欄にある分）は一覧に出さない
     const cnt = k => shown.filter(x => x.stage === k).length;
     const live = shown.filter(x => x.stage !== 'trash');
+    const nMark = markedItems().length;
+    $('chloeBtn').textContent = 'クロエへ渡す（' + nMark + '件）'; $('chloeBtn').classList.toggle('none', !nMark);
     $('chips').innerHTML = '<button class="chip' + (filter==='all'?' active':'') + '" data-f="all">すべて<span class="n">' + live.length + '</span></button>' +
       SHOW_ORDER.map(k => { const s = stageOf(k); return '<button class="chip' + (filter===k?' active':'') + '" data-f="' + k + '">' + s.label + '<span class="n">' + cnt(k) + '</span></button>'; }).join('') +
       '<button class="chip' + (filter==='images'?' active':'') + '" data-f="images">📷 画像<span class="n">' + live.reduce((n, x) => n + ((x.images || []).length), 0) + '</span></button>' +
@@ -1182,6 +1324,7 @@
     else if (act === 'check'){ const it = items.find(x => x.id === id); setStage(id, it.stage === 'done' ? (it.from || 'todo') : 'done'); }
     else if (act === 'pick'){ pickingId = (pickingId === id) ? null : id; render(); }
     else if (act === 'pin') togglePin(id);
+    else if (act === 'mark'){ const on = !items.find(x => x.id === id).marked; pickingId = null; setMarks([id], on); toast(on ? 'クロエマークを付けました' : 'クロエマークを外しました'); }
     else if (act === 'stage') setStage(id, actEl.dataset.stage);
     else if (act === 'trash') trashItem(id);
     else if (act === 'askdel'){ delAskId = id; render(); }
@@ -1326,7 +1469,12 @@
     if (e.target.tagName === 'IMG') return;
     closeLightbox();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeLightbox(); closeHand(); } });
+  $('chloeBtn').addEventListener('click', openHand);
+  $('handX').addEventListener('click', closeHand);
+  $('hand').addEventListener('click', e => { if (e.target === $('hand')) closeHand(); });
+  $('handCopy').addEventListener('click', copyHand);
+  $('handShare').addEventListener('click', shareHand);
   $('newText').addEventListener('input', e => { autoGrow(e.target); scheduleDraft(); });
   // 変換中は自動保存を待つ（確定してから保存）
   document.addEventListener('compositionstart', () => { composing = true; });
@@ -1351,7 +1499,7 @@
   }
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden'){ autoSaveOnLeave(); return; }
-    if (!DEMO && masterKey) flushPending().catch(e => console.error(e)).then(() => flushPendingImgs()).catch(e => console.error(e)).finally(resync);
+    if (!DEMO && masterKey) flushPending().then(flushMarks).catch(e => console.error(e)).then(() => flushPendingImgs()).catch(e => console.error(e)).finally(resync);
   });
   window.addEventListener('pagehide', autoSaveOnLeave);
 
@@ -1393,7 +1541,7 @@
   }
   async function start(){
     showApp(); setSync('', '同期中');
-    try { await flushPending(); } catch(e){ console.error(e); }
+    try { await flushPending(); await flushMarks(); } catch(e){ console.error(e); }
     try { await flushPendingImgs(); } catch(e){ console.error(e); }
     let loaded = false;
     try { items = await loadAll(); setSync('ok','同期済み'); loaded = true; }
@@ -1448,7 +1596,7 @@
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(await r.text()));
     return b64(new Uint8Array(buf));
   }
-  const busy = () => !!($('newText').value.trim() || newImgs.length || draftId || editingId || composing || mergeSrcId || lbRef ||
+  const busy = () => !!($('newText').value.trim() || newImgs.length || draftId || editingId || composing || mergeSrcId || lbRef || hand ||
     (!$('gate').classList.contains('hidden') && ($('gateInput').value || $('gateInput2').value)));
   async function checkUpdate(force){
     if (DEMO || !bootHash || document.visibilityState !== 'visible') return;
